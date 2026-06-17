@@ -1,6 +1,6 @@
 # RGT Protocol (RGTP)
 
-[![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)]()
+[![Tests](https://github.com/WilliamHudspeth/rgtp-protocol/actions/workflows/tests.yml/badge.svg)](https://github.com/WilliamHudspeth/rgtp-protocol/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)]()
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)]()
 [![Status: v0.3.2](https://img.shields.io/badge/status-alpha-orange)]()
