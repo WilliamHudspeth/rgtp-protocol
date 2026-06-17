@@ -1,5 +1,10 @@
 """RGT Protocol: TCP/UDP-metaphor blockchain signaling for agent secret access."""
 
+from rgtp.cache import (
+    AttemptCache,
+    BatchedDeliveryDispatcher,
+    CacheHit,
+)
 from rgtp.policy import (
     Policy,
     PolicyDecision,
@@ -19,17 +24,33 @@ from rgtp.signaling import (
     SignalKind,
     compute_signal_hash,
 )
-from rgtp.transports.stateful import LedgerReceipt, LedgerUnavailable, StatefulLedger
+from rgtp.signing import (
+    ProxySigner,
+    SignedAttempt,
+    attempt_digest,
+    verify_signed_attempt,
+)
+from rgtp.transports.stateful import (
+    InvalidAttemptSignature,
+    LedgerReceipt,
+    LedgerUnavailable,
+    StatefulLedger,
+)
 from rgtp.transports.stateless import StatelessPubSub
 
 __all__ = [
-    # signaling
+    # signaling (wire shapes)
     "AttemptSignal",
     "DeliverySignal",
     "SignalEnvelope",
     "SignalKind",
     "compute_signal_hash",
-    # policy
+    # signing (EIP-712-style non-repudiation)
+    "ProxySigner",
+    "SignedAttempt",
+    "attempt_digest",
+    "verify_signed_attempt",
+    # policy (ABAC)
     "Policy",
     "PolicyDecision",
     "PolicyDenied",
@@ -43,6 +64,11 @@ __all__ = [
     "StatefulLedger",
     "LedgerReceipt",
     "LedgerUnavailable",
+    "InvalidAttemptSignature",
     "StatelessPubSub",
+    # perf / scaling
+    "AttemptCache",
+    "CacheHit",
+    "BatchedDeliveryDispatcher",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
