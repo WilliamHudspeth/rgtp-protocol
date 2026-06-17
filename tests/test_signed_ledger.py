@@ -11,10 +11,9 @@ from __future__ import annotations
 import time
 
 import pytest
-from coincurve import PrivateKey
 
 from rgtp.signaling import AttemptSignal
-from rgtp.signing import ProxySigner, SignedAttempt, verify_signed_attempt
+from rgtp.signing import ProxySigner, SignedAttempt
 from rgtp.transports.stateful import (
     InvalidAttemptSignature,
     LedgerUnavailable,

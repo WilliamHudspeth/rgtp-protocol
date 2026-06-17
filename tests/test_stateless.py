@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import time
 
-import pytest
 
 from rgtp.signaling import DeliverySignal, SignalEnvelope
 from rgtp.transports.stateless import StatelessPubSub

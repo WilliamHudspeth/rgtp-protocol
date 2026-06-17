@@ -13,11 +13,10 @@ The proxy enforces the canonical flow:
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
 
 import pytest
 
-from rgtp.policy import Policy, PolicyDecision, PolicyRequest
+from rgtp.policy import Policy, PolicyRequest
 from rgtp.proxy import (
     Proxy,
     ProxyResult,
@@ -231,7 +230,6 @@ class TestProxyKillswitchCorrelation:
         monitor = KillSwitchMonitor(ledger=ledger)
         bus.subscribe(monitor.observe)
 
-        attempt = _attempt_for("agent-1")
         # Publish a DELIVERY whose attempt_hash matches no ledger entry.
         rogue = DeliverySignal(
             attempt_hash="0000000000000000000000000000000000000000000000000000000000000000",

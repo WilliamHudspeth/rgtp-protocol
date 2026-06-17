@@ -12,7 +12,7 @@ from __future__ import annotations
 import time
 
 from rgtp.cache import BatchedDeliveryDispatcher
-from rgtp.signaling import DeliverySignal, SignalKind
+from rgtp.signaling import DeliverySignal
 
 
 def _deliver(i: int = 0) -> DeliverySignal:

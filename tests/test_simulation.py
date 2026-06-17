@@ -13,23 +13,13 @@ without silently breaking the numbers.
 
 from __future__ import annotations
 
-import time
 
-import pytest
 
-from rgtp.policy import Policy
-from rgtp.proxy import KillSwitchMonitor, Proxy
-from rgtp.signaling import (
-    AttemptSignal,
-    DeliverySignal,
-)
 from rgtp.simulation import (
     SimulationConfig,
     SimulationResult,
     run_simulation,
 )
-from rgtp.transports.stateful import StatefulLedger
-from rgtp.transports.stateless import StatelessPubSub
 
 
 class _FakeStore:

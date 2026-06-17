@@ -11,7 +11,7 @@ import time
 
 import pytest
 
-from rgtp.signaling import AttemptSignal, DeliverySignal, SignalEnvelope, SignalKind
+from rgtp.signaling import AttemptSignal
 from rgtp.transports.stateful import LedgerUnavailable, StatefulLedger
 
 

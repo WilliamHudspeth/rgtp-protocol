@@ -27,6 +27,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest", "requests_mock"]
+dev = ["pytest", "requests_mock", "ruff"]
 
 [project.scripts]
 rgtp-sim = "rgtp.simulation:run_cli"

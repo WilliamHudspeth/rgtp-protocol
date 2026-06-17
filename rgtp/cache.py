@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from rgtp.signaling import SignalEnvelope, SignalKind
+from rgtp.signaling import SignalEnvelope
 
 
 # --- Attempt cache -------------------------------------------------------

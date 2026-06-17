@@ -25,11 +25,8 @@ Run from CLI:
 
 from __future__ import annotations
 
-import dataclasses
-import json
 import logging
 import time
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -45,7 +42,6 @@ from rgtp import (
     Proxy,
     ProxySigner,
     SecretStore,
-    SignalKind,
     StatefulLedger,
     StatelessPubSub,
     make_multicall3_flush_hook,
@@ -335,7 +331,7 @@ def _phase_batched_delivery(t: DemoTranscript) -> None:
     ))
     t.append(DemoEvent(
         DemoPhase.BATCHED_DELIVERY, "multicall3_send_tx",
-        f"  sendRawTransaction -> tx hash (skipped in demo, would broadcast to L2)",
+        "  sendRawTransaction -> tx hash (skipped in demo, would broadcast to L2)",
         {"target": "0x" + contract_address, "multicall3": MULTICALL3_ADDRESS},
     ))
 

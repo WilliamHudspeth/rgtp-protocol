@@ -14,7 +14,6 @@ from __future__ import annotations
 import pytest
 from eth_abi.abi import decode
 from eth_utils import keccak
-from eth_utils.address import to_checksum_address
 
 from rgtp.cache import BatchedDeliveryDispatcher
 from rgtp.multicall import (
@@ -24,7 +23,7 @@ from rgtp.multicall import (
     encode_signal_delivery,
     make_multicall3_flush_hook,
 )
-from rgtp.signaling import DeliverySignal, SignalEnvelope, SignalKind
+from rgtp.signaling import DeliverySignal, SignalEnvelope
 
 
 # signalDelivery(bytes32 attemptHash, bytes32 secretId, address agent)

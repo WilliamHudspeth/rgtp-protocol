@@ -28,7 +28,7 @@ from eth_abi.abi import encode
 from eth_utils import keccak
 from eth_utils.address import to_checksum_address
 
-from rgtp.signaling import DeliverySignal, SignalEnvelope, SignalKind
+from rgtp.signaling import SignalEnvelope, SignalKind
 
 
 MULTICALL3_ADDRESS = "0xcA11bde05977b3631167028862bE2a173976CA11"

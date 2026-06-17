@@ -17,23 +17,20 @@ cover the building blocks.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
 
 import pytest
 
 from rgtp.cache import AttemptCache, BatchedDeliveryDispatcher
-from rgtp.policy import Policy, PolicyDecision, PolicyRequest
-from rgtp.proxy import Proxy, ProxyResult
+from rgtp.policy import Policy, PolicyRequest
+from rgtp.proxy import Proxy
 from rgtp.signaling import (
     AttemptSignal,
     DeliverySignal,
     SignalEnvelope,
     SignalKind,
 )
-from rgtp.signing import ProxySigner, SignedAttempt
+from rgtp.signing import ProxySigner
 from rgtp.transports.stateful import (
-    InvalidAttemptSignature,
-    LedgerUnavailable,
     StatefulLedger,
 )
 from rgtp.transports.stateless import StatelessPubSub

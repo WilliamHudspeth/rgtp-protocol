@@ -14,7 +14,6 @@ configured_proxy_key`.
 
 from __future__ import annotations
 
-import pytest
 import time
 
 from coincurve import PrivateKey, PublicKey
@@ -22,7 +21,6 @@ from coincurve import PrivateKey, PublicKey
 from rgtp.signing import (
     ProxySigner,
     SignedAttempt,
-    attempt_digest,
     verify_signed_attempt,
 )
 from rgtp.signaling import AttemptSignal
