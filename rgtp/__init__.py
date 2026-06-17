@@ -8,6 +8,7 @@ from rgtp.cache import (
 from rgtp.multicall import (
     MULTICALL3_ADDRESS,
     Multicall3Call,
+    derive_agent_address,
     encode_aggregate3,
     encode_signal_delivery,
     make_multicall3_flush_hook,
@@ -80,8 +81,9 @@ __all__ = [
     # chain integration
     "MULTICALL3_ADDRESS",
     "Multicall3Call",
+    "derive_agent_address",
     "encode_aggregate3",
     "encode_signal_delivery",
     "make_multicall3_flush_hook",
 ]
-__version__ = "0.3.0"
+__version__ = "0.3.2"

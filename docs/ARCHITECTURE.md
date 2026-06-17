@@ -152,6 +152,63 @@ failure modes of a real L2 deployment. To wire to a real chain:
 
 The orchestrator (`rgtp/proxy.py`) doesn't change.
 
+## Operator recipes (send_tx)
+
+The protocol's broadcast transport is intentionally not pinned.
+The dispatcher hands a `bytes` calldata to whatever `send_tx`
+function the operator provides. Two common patterns:
+
+### Plain L2 RPC (`eth_sendRawTransaction`)
+
+```python
+import httpx
+from eth_account import Account
+
+# Account is a one-time setup step: hold the proxy signer
+# outside process memory (HSM / KMS / Kubernetes secret).
+SENDER = Account.from_key(PROXY_PRIVATE_KEY)
+RPC = "https://sepolia.base.org"  # or any chain
+
+def send_tx(calldata: bytes) -> str:
+    # 1. Wrap the calldata as a tx to Multicall3.
+    tx = {
+        "to": "0xcA11bde05977b3631167028862bE2a173976CA11",
+        "data": "0x" + calldata.hex(),
+        "gas": 500_000,
+        # ...nonce, gas-price, chain-id: filled in from the RPC
+    }
+    signed = SENDER.sign_transaction(tx)
+    # 2. Fire-and-forget. Do NOT wait for receipt.
+    return httpx.post(RPC, json={
+        "jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction",
+        "params": [signed.raw_transaction.hex()],
+    }).json()["result"]
+```
+
+### ERC-4337 bundler (`eth_sendUserOperation`)
+
+```python
+import httpx
+
+BUNDLER = "https://bundler.example.com/rpc"
+ACCOUNT_ADDRESS = "0x..."  # the proxy's smart-account
+
+def send_tx(calldata: bytes) -> str:
+    # Encode the call as a UserOperation and hand it to the bundler.
+    user_op = build_user_op(
+        sender=ACCOUNT_ADDRESS,
+        call={"to": "0xcA11...", "data": "0x" + calldata.hex()},
+    )
+    return httpx.post(BUNDLER, json={
+        "jsonrpc": "2.0", "id": 1, "method": "eth_sendUserOperation",
+        "params": [user_op, "0x00000000710..."],  # entrypoint
+    }).json()["result"]
+```
+
+In both cases, the protocol is responsible for *building* the
+aggregate3 calldata; the operator is responsible for *broadcasting*
+it. The seam is `BatchedDeliveryDispatcher(flush_hook=make_multicall3_flush_hook(send_tx=...))`.
+
 ## Chain choice
 
 **Implementation target: a fast L2 rollup (Base, Arbitrum, Optimism).

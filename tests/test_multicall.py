@@ -125,6 +125,42 @@ class TestAggregate3Encoding:
 
 
 class TestFlushHookIntegration:
+    def test_flush_hook_uses_keccak_tail_for_string_agent_id(self):
+        # A delivery with a short string agent_id (e.g. "agent-1")
+        # should be encoded with the keccak-tail address, NOT a
+        # zero-substitution. This is the v0.3 fix for the silent
+        # collapse of distinct agents to the same on-chain address.
+        from rgtp.multicall import derive_agent_address
+        seen_calldata: list[bytes] = []
+        def fake_send_tx(calldata: bytes) -> str:
+            seen_calldata.append(calldata)
+            return "0x" + "ab" * 32
+
+        hook = make_multicall3_flush_hook(
+            contract_address="d" * 40,
+            send_tx=fake_send_tx,
+        )
+        sig = DeliverySignal(
+            attempt_hash="a" * 64,
+            secret_id="b" * 64,
+            agent_id="agent-1",
+            timestamp=0.0,
+        )
+        hook([sig.to_envelope(sequence=1)])
+        # Decode the calldata and check the third argument (the
+        # agent address) is the keccak-tail, not 0x0...0.
+        from eth_abi.abi import decode
+        call_data = decode(
+            ["(address,bool,bytes)[]"], seen_calldata[0][4:]
+        )[0][0][2]
+        agent_arg = decode(
+            ["bytes32", "bytes32", "address"], call_data[4:]
+        )[2]
+        expected = "0x" + derive_agent_address("agent-1")
+        assert agent_arg.lower() == expected.lower()
+        # And explicitly NOT the zero address.
+        assert agent_arg != "0x" + "0" * 40
+
     def test_flush_hook_emits_one_aggregate3_call_per_batch(self):
         seen_calldata: list[bytes] = []
         def fake_send_tx(calldata: bytes) -> str:

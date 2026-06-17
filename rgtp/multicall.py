@@ -40,6 +40,34 @@ SIGNAL_DELIVERY_SELECTOR = keccak(text="signalDelivery(bytes32,bytes32,address)"
 AGGREGATE3_SELECTOR = keccak(text="aggregate3((address,bool,bytes)[])")[:4]
 
 
+def derive_agent_address(agent_id: str) -> str:
+    """Map a string `agent_id` to a 20-byte hex address.
+
+    If `agent_id` is already a 40-char hex string (with or without
+    a `0x` prefix), it passes through unchanged. Otherwise, the
+    address is `keccak(utf8(agent_id))[-20:]` - a deterministic
+    pseudo-address. Same input always gives the same output; the
+    keccak tail is the standard Ethereum convention for "this is
+    not a real address, but it's a stable identifier for this
+    string."
+
+    The 20-byte tail is preferred over a zero-substitution because
+    it (a) never silently collapses two different agents to the
+    same on-chain identity, and (b) doesn't require a separate
+    agent->address registry contract.
+    """
+    if not agent_id:
+        raise ValueError("agent_id is empty")
+    s = agent_id[2:] if agent_id.startswith("0x") else agent_id
+    if len(s) == 40:
+        try:
+            return s.lower()
+        except ValueError as exc:
+            raise ValueError(f"agent_id is not valid hex: {exc}") from exc
+    digest = keccak(text=agent_id)
+    return digest[-20:].hex()
+
+
 @dataclass(frozen=True)
 class Multicall3Call:
     target: str  # 20-byte hex address (with or without 0x prefix)
@@ -125,17 +153,7 @@ def make_multicall3_flush_hook(
                     calldata=encode_signal_delivery(
                         attempt_hash=data["attempt_hash"],
                         secret_id=data["secret_id"],
-                        agent=(
-                            data["agent_id"]
-                            if len(data["agent_id"]) == 40
-                            # If the proxy recorded a string agent_id
-                            # (e.g. "agent-sim") we can't address-encode
-                            # it. Real deployments will use a 20-byte
-                            # agent address; for tests we substitute a
-                            # sentinel. This branch is hit only when
-                            # the test setup uses a string identity.
-                            else "0x" + "0" * 40
-                        ),
+                        agent=derive_agent_address(data["agent_id"]),
                     ),
                 )
             except (KeyError, ValueError) as exc:
