@@ -117,26 +117,35 @@ def make_multicall3_flush_hook(
             # The delivery payload is the canonical JSON we wrote
             # in DeliverySignal.to_envelope. Re-parse to get the
             # three fields the contract expects.
-            data = json.loads(env.payload)
-            call = Multicall3Call(
-                target=contract_address,
-                allow_failure=True,
-                calldata=encode_signal_delivery(
-                    attempt_hash=data["attempt_hash"],
-                    secret_id=data["secret_id"],
-                    agent=(
-                        data["agent_id"]
-                        if len(data["agent_id"]) == 40
-                        # If the proxy recorded a string agent_id
-                        # (e.g. "agent-sim") we can't address-encode
-                        # it. Real deployments will use a 20-byte
-                        # agent address; for tests we substitute a
-                        # sentinel. This branch is hit only when
-                        # the test setup uses a string identity.
-                        else "0x" + "0" * 40
+            try:
+                data = json.loads(env.payload)
+                call = Multicall3Call(
+                    target=contract_address,
+                    allow_failure=True,
+                    calldata=encode_signal_delivery(
+                        attempt_hash=data["attempt_hash"],
+                        secret_id=data["secret_id"],
+                        agent=(
+                            data["agent_id"]
+                            if len(data["agent_id"]) == 40
+                            # If the proxy recorded a string agent_id
+                            # (e.g. "agent-sim") we can't address-encode
+                            # it. Real deployments will use a 20-byte
+                            # agent address; for tests we substitute a
+                            # sentinel. This branch is hit only when
+                            # the test setup uses a string identity.
+                            else "0x" + "0" * 40
+                        ),
                     ),
-                ),
-            )
+                )
+            except (KeyError, ValueError) as exc:
+                # Malformed delivery envelope. Re-raise so the caller
+                # (typically a BatchedDeliveryDispatcher hook) can
+                # decide whether to retry, log, or alarm. Silent
+                # drops here would defeat the audit trail.
+                raise ValueError(
+                    f"failed to encode delivery envelope seq={env.sequence}: {exc}"
+                ) from exc
             delivery_calls.append(call)
         if not delivery_calls:
             return

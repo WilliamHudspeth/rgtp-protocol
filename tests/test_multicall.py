@@ -155,6 +155,25 @@ class TestFlushHookIntegration:
             assert sub[1] is True
             assert sub[2][:4] == SIGNAL_DELIVERY_SELECTOR
 
+    def test_flush_hook_raises_on_malformed_envelope(self):
+        # A delivery envelope with a non-hex secret_id should be
+        # surfaced as an error, not silently dropped.
+        seen: list = []
+        hook = make_multicall3_flush_hook(
+            contract_address="d" * 40,
+            send_tx=lambda c: seen.append(c) or "0x",
+        )
+        bad = DeliverySignal(
+            attempt_hash="a" * 64,
+            secret_id="OPENAI_API_KEY",  # not 64 hex chars
+            agent_id="c" * 40,
+            timestamp=0.0,
+        )
+        with pytest.raises(ValueError, match="failed to encode"):
+            hook([bad.to_envelope(sequence=1)])
+        # And we did NOT silently send a tx.
+        assert seen == []
+
     def test_flush_hook_filters_to_delivery_envelopes_only(self):
         seen_calldata: list[bytes] = []
         def fake_send_tx(calldata: bytes) -> str:

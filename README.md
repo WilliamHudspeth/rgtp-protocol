@@ -71,6 +71,6 @@ real L2 deployment. To wire to a real chain:
 python3 -m venv .venv
 .venv/bin/pip install -e ".[test]"
 .venv/bin/pytest -q
-.venv/bin/python -m rgtp.simulation
-.venv/bin/python examples/end_to_end.py
+.venv/bin/python -m examples.demo          # the canonical first-run
+.venv/bin/python -m rgtp.simulation        # perf sweep
 ```

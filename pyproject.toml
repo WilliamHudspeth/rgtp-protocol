@@ -32,8 +32,9 @@ test = ["pytest", "requests_mock"]
 rgtp-sim = "rgtp.simulation:run_cli"
 
 [tool.setuptools.packages.find]
-include = ["rgtp*"]
+include = ["rgtp*", "examples*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q"
