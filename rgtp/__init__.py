@@ -5,6 +5,13 @@ from rgtp.cache import (
     BatchedDeliveryDispatcher,
     CacheHit,
 )
+from rgtp.multicall import (
+    MULTICALL3_ADDRESS,
+    Multicall3Call,
+    encode_aggregate3,
+    encode_signal_delivery,
+    make_multicall3_flush_hook,
+)
 from rgtp.policy import (
     Policy,
     PolicyDecision,
@@ -70,5 +77,11 @@ __all__ = [
     "AttemptCache",
     "CacheHit",
     "BatchedDeliveryDispatcher",
+    # chain integration
+    "MULTICALL3_ADDRESS",
+    "Multicall3Call",
+    "encode_aggregate3",
+    "encode_signal_delivery",
+    "make_multicall3_flush_hook",
 ]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

@@ -1,59 +1,76 @@
 # RGT Protocol (RGTP)
 
-A two-tiered signaling layer for autonomous-agent secret access, using
-network-protocol metaphors (TCP, UDP) to map directly onto the trade-offs
-between **stateful audit** and **low-latency alerting** in web3 systems.
+A two-tiered signaling layer for autonomous-agent secret access.
 
-## The idea
+If an LLM agent can read a credential, anyone running the host can
+rewrite the local audit log to make it look like that read never
+happened. RGTP makes the read *non-repudiable* by anchoring it to a
+chain before the secret is released, and *observable* by broadcasting
+the release to a low-latency bus that a kill-switch monitor watches.
 
-When an agent (or an attacker) tries to read a secret from the RGT Vault,
-the HTTP proxy blocks the request, fires a **TCP-like signal** (a
-state-modifying ledger transaction, irreversible, fails-closed), runs the
-ABAC policy, and if the policy allows it, fires a **UDP-like signal** (a
-fire-and-forget log event or P2P broadcast) before returning the secret.
+If the bus sees a release that the chain doesn't have a matching
+attempt for, the host is compromised. That's the protocol.
 
-The split exists because:
+## How it works
 
-| Signal   | Goal                  | Behavior   | Cost    | Failure mode          |
-| -------- | --------------------- | ---------- | ------- | --------------------- |
-| TCP-like | Non-repudiation       | Blocking   | High    | Vault fails closed    |
-| UDP-like | Real-time monitoring  | Non-block  | Tiny    | Alert is missed       |
+```
+[Agent] --> [Vault proxy]
+                |
+                | (blocking) write (attempt_hash, signature) to L2 ledger
+                v
+            [Chain confirms] --> [ABAC policy]
+                                     |
+                                     v allowed
+                                 [Read secret]
+                                     |
+                                     v (non-blocking) Multicall3 batch
+                                 [Bus: emit DELIVERY]
+                                     |
+                                     v
+                                 [Monitor] --(no match?)--> [kill-switch]
+```
 
-If a monitoring node sees a "Delivered" broadcast without a matching
-"Attempt" state confirmation, that's the kill-switch signal.
+Two signals, with the failure modes you'd want:
+- **TCP-like attempt:** blocking, state-modifying, fails closed.
+  Chain down = no secret released.
+- **UDP-like delivery:** non-blocking, batched (Multicall3
+  `aggregate3`), fails silent. Bus down = secret still released,
+  ledger still has the attempt.
 
 ## Repo layout
 
 ```
 rgtp/
-  signaling.py        # core primitives: AttemptSignal, DeliverySignal
-  transports/
-    stateful.py       # "TCP-like" stateful sink (in-memory ledger stand-in)
-    stateless.py      # "UDP-like" log-event sink (in-memory pub/sub stand-in)
-  policy.py           # ABAC gate between the two signals
-  simulation.py       # runnable perf/throughput demo
+  signaling.py        # wire shapes (ATTEMPT, DELIVERY envelopes)
+  signing.py          # EIP-712-style signed attempts (non-repudiation)
+  policy.py           # default-deny ABAC gate
+  proxy.py            # orchestrator + kill-switch monitor
+  cache.py            # content-addressed attempt cache + batched dispatcher
+  multicall.py        # Multicall3 flush hook (gas-efficient bulk delivery)
+  transports/         # in-memory stand-ins for ledger + bus
+  simulation.py       # `rgtp-sim` CLI: throughput, p50/p95/p99, cache, batches
 tests/
-  test_signaling.py
-  test_transports.py
-  test_policy.py
-  test_simulation.py
 examples/
-  end_to_end.py
+docs/ARCHITECTURE.md  # chain choice, signal semantics, what's not in v0.3
 ```
 
 ## Status
 
-`v0.1.0` — proof-of-concept. The transports are in-memory stand-ins for a
-real L2/L3 smart contract and a real P2P pub-sub. The wire shape and the
-state machine are real. Swap the transport implementations to wire it to
-an actual chain.
+`v0.3.0` — proof-of-concept. The transports are in-memory stand-ins
+that preserve the exact wire shapes, timing, and failure modes of a
+real L2 deployment. To wire to a real chain:
+
+* `rgtp/transports/stateful.py` → swap `submit_signed` for a
+  `recordAttempt` contract call; `_records` for event-log reads.
+* `rgtp/multicall.py` → point `make_multicall3_flush_hook(send_tx=...)`
+  at `web3.eth.sendRawTransaction` or an ERC-4337 bundler.
 
 ## Quickstart
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[test]"
-.venv/bin/pytest -v
+.venv/bin/pytest -q
 .venv/bin/python -m rgtp.simulation
 .venv/bin/python examples/end_to_end.py
 ```

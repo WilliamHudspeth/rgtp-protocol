@@ -152,6 +152,28 @@ failure modes of a real L2 deployment. To wire to a real chain:
 
 The orchestrator (`rgtp/proxy.py`) doesn't change.
 
+## Chain choice
+
+**Implementation target: a fast L2 rollup (Base, Arbitrum, Optimism).
+Not Ethereum L1.**
+
+The TCP-like attempt is a *blocking* call — the proxy thread waits
+for block confirmation. On Ethereum L1 (~12s slot) that adds
+12-24s of artificial latency to every secret read, which breaks an
+LLM's streaming behavior. On Base / Arbitrum / Optimism the slot is
+sub-second; the blocking call is a non-issue for the agent.
+
+On cost: a `recordAttempt` SSTORE is ~21k gas. On L1 that's
+~$0.50-$2.00 per attempt at 2026 gas prices. On Base it's
+~$0.001-$0.005. For a high-throughput agent making thousands of
+attempts per day, L1 is uneconomic.
+
+The chain itself doesn't matter to the protocol — any EVM chain
+with a multicall3 deployment and a stable, cheap SSTORE will work.
+The code in `rgtp/multicall.py` hardcodes the canonical multicall3
+address (CREATE2 by mds1, same on every chain), and the
+`StatefulLedger` accepts any `proxy_public_key` from any chain.
+
 ## Where this fits in the rgt-vault stack
 
 ```

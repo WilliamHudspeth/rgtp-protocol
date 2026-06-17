@@ -18,7 +18,12 @@ classifiers = [
     "Topic :: Security :: Cryptography",
     "Topic :: System :: Distributed Computing",
 ]
-dependencies = ["coincurve>=20.0.0"]
+dependencies = [
+    "coincurve>=20.0.0",
+    "eth-abi>=4.0.0",
+    "eth-utils>=4.0.0",
+    "pycryptodome>=3.0.0",
+]
 
 [project.optional-dependencies]
 test = ["pytest", "requests_mock"]
