@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rgtp-protocol"
+version = "0.1.0"
+description = "RGT Protocol: TCP/UDP-metaphor blockchain signaling layer for autonomous-agent secret access"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "RGT" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security :: Cryptography",
+    "Topic :: System :: Distributed Computing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest", "requests_mock"]
+
+[project.scripts]
+rgtp-sim = "rgtp.simulation:run_cli"
+
+[tool.setuptools.packages.find]
+include = ["rgtp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
